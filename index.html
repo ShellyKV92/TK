@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tra cứu tài khoản - Lớp 6A3</title>
+<style>
+  *{box-sizing:border-box}
+  body{
+    margin:0;min-height:100vh;padding:20px;
+    font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+    background:linear-gradient(135deg,#0f3d6e 0%,#1b7a8c 55%,#12a37a 100%);
+    display:flex;align-items:center;justify-content:center;color:#12263a;
+  }
+  .wrap{width:100%;max-width:540px}
+  .card{
+    background:#fff;border-radius:20px;padding:28px;
+    box-shadow:0 22px 55px rgba(0,0,0,.28);animation:pop .28s ease;
+  }
+  @keyframes pop{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  h1{font-size:22px;margin:0 0 6px}
+  .sub{margin:0 0 20px;font-size:14px;color:#5b7083;line-height:1.55}
+  label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px;color:#25445f}
+  input[type=text]{
+    width:100%;padding:13px 14px;font-size:16px;border:1.5px solid #d3dde7;
+    border-radius:12px;outline:none;transition:.18s;background:#f8fbfd;
+  }
+  input[type=text]:focus{border-color:#12a37a;background:#fff;box-shadow:0 0 0 4px rgba(18,163,122,.14)}
+  .btn{
+    display:block;width:100%;padding:14px;margin-top:20px;border:0;border-radius:12px;
+    font-size:16px;font-weight:700;cursor:pointer;transition:.18s;font-family:inherit;
+  }
+  .btn.primary{background:linear-gradient(135deg,#0f3d6e,#12a37a);color:#fff}
+  .btn.primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  .btn.ghost{background:#eef4f8;color:#25445f}
+  .btn.ghost:hover{background:#e1ebf2}
+  .err{min-height:20px;margin:12px 0 0;font-size:14px;font-weight:600;color:#d93025;text-align:center}
+  .hint{font-size:12.5px;color:#7d8fa0;margin-top:14px;line-height:1.5}
+  .rules{
+    display:flex;align-items:center;gap:10px;margin-top:20px;padding:14px 16px;
+    border-radius:14px;background:#eefaf5;border:1.5px dashed #12a37a;
+    text-decoration:none;color:#0b6b52;font-weight:700;font-size:14px;
+  }
+  .rules:hover{background:#e0f7ee}
+  .rules span.icon{font-size:19px}
+  .info{background:#f6fafc;border:1.5px solid #e0ebf3;border-radius:14px;overflow:hidden;margin-top:6px}
+  .row{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid #e6eef4}
+  .row:last-child{border-bottom:0}
+  .row .k{flex:0 0 118px;font-size:12.5px;font-weight:700;color:#68808f;text-transform:uppercase;letter-spacing:.4px}
+  .row .v{flex:1;font-size:16px;font-weight:700;color:#0f3d6e;word-break:break-all}
+  .row .v.mono{font-family:ui-monospace,Consolas,monospace;letter-spacing:.4px}
+  .mini{
+    border:0;background:#dcecf5;color:#0f3d6e;border-radius:9px;padding:7px 11px;
+    font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s;white-space:nowrap;
+  }
+  .mini:hover{background:#c9e2f0}
+  .mini.ok{background:#12a37a;color:#fff}
+  .hello{font-size:13px;font-weight:700;color:#12a37a;text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px}
+  .name{font-size:24px;font-weight:800;margin:0 0 4px;color:#0f3d6e}
+  .cls{font-size:14px;color:#5b7083;margin:0 0 18px}
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);
+    background:#0f3d6e;color:#fff;padding:11px 20px;border-radius:11px;
+    font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:9;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap"><div id="app"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= CẤU HÌNH ================= */
+const CLASS_NAME = "6A3";
+const RULES_URL  = "https://binhdanhocvuso.ai.vn/the-le-phong-trao";
+const KEY = "bdhvs6a3_user";
+
+/* ================= DỮ LIỆU HỌC SINH LỚP 6A3 =================
+   n = Họ và tên | d = Ngày sinh | u = Tên đăng nhập | p = Mật khẩu khởi tạo
+   Đã bỏ Email và Số điện thoại theo yêu cầu.
+*/
+const STUDENTS = [
+  {n:"Bùi Nguyên Khánh",       d:"28/07/2015", u:"khanhbn97",   p:"BDHVS@0973595467"},
+  {n:"Cao Thanh Sơn",          d:"26/03/2015", u:"sonct73",     p:"BDHVS@0943212390"},
+  {n:"Chu Bảo Ngọc",           d:"19/05/2015", u:"ngoccb157",   p:"BDHVS@0975311075"},
+  {n:"Đặng Tuấn Kiệt",         d:"19/08/2015", u:"kietdt559",   p:"BDHVS@0912718218"},
+  {n:"Đào Gia Khánh",          d:"03/09/2015", u:"khanhdg354",  p:"BDHVS@0976122331"},
+  {n:"Đào Minh Đại",           d:"09/05/2015", u:"daidm9",      p:"BDHVS@0983555346"},
+  {n:"Đào Ngọc Quỳnh Chi",     d:"11/09/2015", u:"chidnq58",    p:"BDHVS@0983890917"},
+  {n:"Đỗ Hương Anh",           d:"11/08/2015", u:"anhdh1133",   p:"BDHVS@0977164932"},
+  {n:"Đoàn Bảo Anh",           d:"13/04/2015", u:"anhdb525",    p:"BDHVS@0983229288"},
+  {n:"Hà Gia Bảo",             d:"27/10/2015", u:"baohg1521",   p:"BDHVS@0976787482"},
+  {n:"Hà Nguyệt Minh",         d:"07/02/2015", u:"minhhn559",   p:"BDHVS@0326987678"},
+  {n:"Hán Nhật Khánh",         d:"28/07/2015", u:"khanhhn194",  p:"BDHVS@0987200432"},
+  {n:"Hồ Bảo Anh",             d:"24/03/2015", u:"anhhb342",    p:"BDHVS@0978347361"},
+  {n:"Hoàng Hiểu Minh",        d:"12/11/2015", u:"minhhh148",   p:"BDHVS@0962556558"},
+  {n:"Lê Khánh Chi",           d:"19/03/2015", u:"chilk252",    p:"BDHVS@0978384272"},
+  {n:"Lê Ngọc Hân",            d:"20/02/2015", u:"hanln602",    p:"BDHVS@0909089980"},
+  {n:"Lương Ngọc Yến",         d:"10/09/2015", u:"yenln67",     p:"BDHVS@0987676687"},
+  {n:"Nguyễn Đức Minh",        d:"11/02/2015", u:"minhnd1165",  p:"BDHVS@0916452988"},
+  {n:"Nguyễn Đức Nam",         d:"09/08/2015", u:"namnd404",    p:"BDHVS@0362963789"},
+  {n:"Nguyễn Gia Vinh",        d:"29/03/2015", u:"vinhng52",    p:"BDHVS@0915013021"},
+  {n:"Nguyễn Khả Huy Tuấn",    d:"03/10/2015", u:"tuannkh",     p:"BDHVS@0983693698"},
+  {n:"Nguyễn Minh Anh",        d:"01/09/2015", u:"anhnm2695",   p:"BDHVS@0965767551"},
+  {n:"Nguyễn Minh Quân",       d:"25/12/2015", u:"quannm2493",  p:"BDHVS@0976810888"},
+  {n:"Nguyễn Minh Sơn",        d:"09/04/2015", u:"sonnm200",    p:"BDHVS@0981300684"},
+  {n:"Nguyễn Nhật Nam",        d:"26/11/2015", u:"namnn635",    p:"BDHVS@0375685780"},
+  {n:"Nguyễn Như Phúc An",     d:"11/11/2015", u:"annnp55",     p:"BDHVS@0973366982"},
+  {n:"Nguyễn Phương Oanh",     d:"23/03/2015", u:"oanhnp34",    p:"BDHVS@0983776813"},
+  {n:"Nguyễn Quang Hưng",      d:"18/09/2015", u:"hungnq553",   p:"BDHVS@0986634850"},
+  {n:"Nguyễn Thái Bảo",        d:"23/07/2015", u:"baont869",    p:"BDHVS@0916280088"},
+  {n:"Nguyễn Thị Phương Hà",   d:"26/01/2015", u:"hantp18",     p:"BDHVS@0977012108"},
+  {n:"Nguyễn Tiến Minh",       d:"24/01/2015", u:"minhnt1992",  p:"BDHVS@0983329829"},
+  {n:"Nguyễn Võ Minh Nhật",    d:"04/12/2015", u:"nhatnvm60",   p:"BDHVS@0949695566"},
+  {n:"Phạm Đặng Thảo An",      d:"18/08/2015", u:"anpdt33",     p:"BDHVS@0903431011"},
+  {n:"Phạm Đức Hoàng Anh",     d:"17/01/2015", u:"anhpdh25",    p:"BDHVS@0946292468"},
+  {n:"Tào Hồng Anh",           d:"25/05/2015", u:"anhth1173",   p:"BDHVS@0936372969"},
+  {n:"Trần Minh Châu",         d:"28/09/2015", u:"chautm328",   p:"BDHVS@0901885688"},
+  {n:"Trần Ngọc Anh",          d:"05/09/2015", u:"anhtn1240",   p:"BDHVS@0989882838"},
+  {n:"Trần Quang Minh",        d:"01/01/2015", u:"minhtq548",   p:"BDHVS@0389404494"},
+  {n:"Trần Thảo Anh",          d:"23/05/2015", u:"anhtt1657",   p:"BDHVS@0912078990"},
+  {n:"Trịnh Thu Phương",       d:"26/06/2015", u:"phuongtt347", p:"BDHVS@0982688868"},
+  {n:"Tường Thái Sơn",         d:"28/05/2015", u:"sontt203",    p:"BDHVS@0982288952"},
+  {n:"Vũ Ngọc Đăng Khoa",      d:"07/07/2015", u:"khoavnd33",   p:"BDHVS@0393052199"}
+];
+
+/* ================= TIỆN ÍCH ================= */
+function normName(s){
+  return (s || "").normalize("NFC").replace(/\s+/g," ").trim().toLowerCase();
+}
+function noAccent(s){
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d");
+}
+function normDate(s){
+  const m = (s || "").trim().replace(/[.\-]/g,"/").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (!m) return null;
+  const d = +m[1], mo = +m[2], y = +m[3];
+  const dt = new Date(y, mo - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+  return String(d).padStart(2,"0") + "/" + String(mo).padStart(2,"0") + "/" + y;
+}
+function findStudent(name, dob){
+  const n = normName(name);
+  const d = normDate(dob);
+  if (!n || !d) return null;
+  let hits = STUDENTS.filter(s => s.d === d && normName(s.n) === n);
+  if (hits.length === 1) return hits[0];
+  hits = STUDENTS.filter(s => s.d === d && noAccent(normName(s.n)) === noAccent(n));
+  return hits.length === 1 ? hits[0] : null;
+}
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._tm);
+  t._tm = setTimeout(() => t.classList.remove("show"), 1800);
+}
+function copyText(txt){
+  const done = () => toast("Đã sao chép: " + txt);
+  if (navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopy(txt, done));
+  } else fallbackCopy(txt, done);
+}
+function fallbackCopy(txt, cb){
+  const ta = document.createElement("textarea");
+  ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); cb(); } catch(e){ toast("Không sao chép được"); }
+  document.body.removeChild(ta);
+}
+
+/* ================= GIAO DIỆN ================= */
+const app = document.getElementById("app");
+let failCount = 0, lockUntil = 0;
+
+const rulesBlock = `
+  <a class="rules" href="${RULES_URL}" target="_blank" rel="noopener">
+    <span class="icon">📘</span>
+    <span>Xem thể lệ phong trào “Bình dân học vụ số”</span>
+  </a>`;
+
+function showLogin(msg){
+  app.innerHTML = `
+    <div class="card">
+      <h1>Tra cứu tài khoản</h1>
+      <p class="sub">Lớp <b>${CLASS_NAME}</b> — Nhập đúng <b>họ và tên đầy đủ</b> và <b>ngày sinh</b>
+      của mình để xem tên đăng nhập và mật khẩu.</p>
+
+      <form id="loginForm" autocomplete="off" novalidate>
+        <label for="name">Họ và tên đầy đủ</label>
+        <input id="name" type="text" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="off">
+
+        <label for="dob">Ngày sinh (dd/mm/yyyy)</label>
+        <input id="dob" type="text" inputmode="numeric" placeholder="Ví dụ: 28/07/2015" autocomplete="off">
+
+        <button type="submit" class="btn primary">Xem tài khoản của tôi</button>
+        <p class="err" id="err">${msg || ""}</p>
+      </form>
+
+      <p class="hint">Gợi ý: ngày sinh có thể nhập <b>7/7/2015</b> hoặc <b>07/07/2015</b> đều được.</p>
+      ${rulesBlock}
+    </div>`;
+
+  const form = document.getElementById("loginForm");
+  const err  = document.getElementById("err");
+  document.getElementById("name").focus();
+
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+
+    if (Date.now() < lockUntil){
+      err.textContent = "Bạn nhập sai quá nhiều lần. Vui lòng thử lại sau " +
+                        Math.ceil((lockUntil - Date.now())/1000) + " giây.";
+      return;
+    }
+
+    const name = document.getElementById("name").value;
+    const dob  = document.getElementById("dob").value;
+
+    if (!name.trim() || !dob.trim()){
+      err.textContent = "Vui lòng nhập đầy đủ họ tên và ngày sinh.";
+      return;
+    }
+    if (!normDate(dob)){
+      err.textContent = "Ngày sinh không hợp lệ. Nhập theo dạng dd/mm/yyyy.";
+      return;
+    }
+
+    const st = findStudent(name, dob);
+    if (st){
+      failCount = 0;
+      sessionStorage.setItem(KEY, st.u);
+      showDashboard(st);
+    } else {
+      failCount++;
+      if (failCount >= 5){
+        lockUntil = Date.now() + 30000;
+        failCount = 0;
+        err.textContent = "Sai thông tin 5 lần. Tạm khoá 30 giây.";
+      } else {
+        err.textContent = "Không tìm thấy. Kiểm tra lại họ tên và ngày sinh (còn " +
+                          (5 - failCount) + " lần thử).";
+      }
+    }
+  });
+}
+
+function showDashboard(st){
+  let revealed = false;
+  app.innerHTML = `
+    <div class="card">
+      <div class="hello">Đăng nhập thành công</div>
+      <h2 class="name">${st.n}</h2>
+      <p class="cls">Lớp ${CLASS_NAME}</p>
+
+      <div class="info">
+        <div class="row">
+          <div class="k">Họ và tên</div>
+          <div class="v">${st.n}</div>
+        </div>
+        <div class="row">
+          <div class="k">Ngày sinh</div>
+          <div class="v">${st.d}</div>
+        </div>
+        <div class="row">
+          <div class="k">Tên đăng nhập</div>
+          <div class="v mono" id="uVal">${st.u}</div>
+          <button class="mini" data-copy="${st.u}">Sao chép</button>
+        </div>
+        <div class="row">
+          <div class="k">Mật khẩu</div>
+          <div class="v mono" id="pVal">••••••••••••</div>
+          <button class="mini" id="togglePw">Hiện</button>
+          <button class="mini" data-copy="${st.p}">Sao chép</button>
+        </div>
+      </div>
+
+      <p class="hint">Đây là tài khoản khởi tạo. Hãy đổi mật khẩu sau lần đăng nhập đầu tiên
+      và không chia sẻ cho người khác.</p>
+
+      ${rulesBlock}
+
+      <button class="btn ghost" id="logout" style="margin-top:14px">Đăng xuất</button>
+    </div>`;
+
+  const pVal = document.getElementById("pVal");
+  document.getElementById("togglePw").addEventListener("click", e => {
+    revealed = !revealed;
+    pVal.textContent = revealed ? st.p : "••••••••••••";
+    e.target.textContent = revealed ? "Ẩn" : "Hiện";
+  });
+
+  app.querySelectorAll("[data-copy]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      copyText(btn.dataset.copy);
+      btn.classList.add("ok");
+      const old = btn.textContent;
+      btn.textContent = "Đã chép";
+      setTimeout(() => { btn.classList.remove("ok"); btn.textContent = old; }, 1200);
+    });
+  });
+
+  document.getElementById("logout").addEventListener("click", () => {
+    sessionStorage.removeItem(KEY);
+    showLogin("");
+  });
+}
+
+/* ================= KHỞI ĐỘNG ================= */
+(function init(){
+  const savedUser = sessionStorage.getItem(KEY);
+  const st = savedUser ? STUDENTS.find(s => s.u === savedUser) : null;
+  if (st) showDashboard(st); else showLogin("");
+})();
+</script>
+</body>
+</html>
